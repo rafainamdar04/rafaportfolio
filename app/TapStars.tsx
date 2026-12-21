@@ -7,7 +7,7 @@ import { STAR_CELLS, STAR_G } from '@/lib/pixel-star';
 // falls and fades within 2 to 3 seconds. Off under prefers-reduced-motion.
 // The canvas ignores pointer events, so taps still reach links underneath.
 
-const COLORS = ['#ff7ac6', '#b48cff', '#6aa8ff']; // pink, purple, blue
+const COLORS = ['#FAD643', '#FFE169']; // yellows
 const MAX = 80;
 const GRAVITY = 130; // px/s², a gentle drop so the 2-3s fade is visible
 
