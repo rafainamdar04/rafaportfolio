@@ -12,10 +12,12 @@ simply not shown. Dates are `YYYY-MM` (a bare `YYYY` also works).
 ---
 name: Rafa Inamdar
 tagline: One line under your name.
+footer: Small line at the bottom of the page.
 links:
   email: you@example.com
   linkedin: https://www.linkedin.com/in/...
   github: https://github.com/...
+  instagram: https://www.instagram.com/...
 ---
 ```
 

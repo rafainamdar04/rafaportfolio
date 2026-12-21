@@ -156,6 +156,13 @@ h3 {
   .writing .sub { grid-column: 1; }
 }
 
+/* Footer: one small muted line. main's bottom padding gives the gap above it. */
+.site-footer {
+  padding-bottom: max(64px, env(safe-area-inset-bottom));
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+
 @media (max-width: 40rem) {
   :root { --section-gap: 88px; }
   .hero { padding-top: 96px; }

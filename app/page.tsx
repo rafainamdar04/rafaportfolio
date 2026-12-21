@@ -7,7 +7,7 @@ export default function Page() {
   const projects = getProjects();
   const experience = getExperience();
   const writing = getWriting();
-  const { email, linkedin, github } = home.links;
+  const { email, linkedin, github, instagram } = home.links;
 
   return (
     <>
@@ -22,6 +22,7 @@ export default function Page() {
               {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
               {linkedin && <li><a href={linkedin}>LinkedIn</a></li>}
               {github && <li><a href={github}>GitHub</a></li>}
+              {instagram && <li><a href={instagram}>Instagram</a></li>}
             </ul>
           </header>
         </div>
@@ -97,6 +98,12 @@ export default function Page() {
           </section>
         )}
       </main>
+
+      {home.footer && (
+        <footer className="col site-footer">
+          <p>{home.footer}</p>
+        </footer>
+      )}
     </>
   );
 }

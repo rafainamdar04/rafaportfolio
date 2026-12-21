@@ -11,7 +11,8 @@ const ROOT = path.join(process.cwd(), 'content');
 export type Home = {
   name: string;
   tagline: string;
-  links: { email?: string; linkedin?: string; github?: string };
+  footer?: string;
+  links: { email?: string; linkedin?: string; github?: string; instagram?: string };
 };
 
 export type Project = { title: string; blurb: string; href: string; result?: string; date?: string };
@@ -90,10 +91,12 @@ export function getHome(): Home {
   return {
     name: required(d, file, 'name'),
     tagline: required(d, file, 'tagline'),
+    footer: asText(d.footer),
     links: {
       email: asText(links.email),
       linkedin: asText(links.linkedin),
       github: asText(links.github),
+      instagram: asText(links.instagram),
     },
   };
 }
