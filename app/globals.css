@@ -43,7 +43,10 @@
   --void-rgb: 242, 240, 234;
   --line-2:   #e1ded5;
   --line:     #c8c4b9;
-  --dim:      #78756d;
+  /* #78756d measured 4.04:1 on --void — fails AA for the small mono labels
+     that lean on this token (eyebrow, tag chips, timestamps). Darkened to
+     clear 4.5:1 without shifting its place in the void→paper value ladder. */
+  --dim:      #6b6860;
   --mute:     #4f4d47;
   --paper:    #17161a;
   --bright:   #050507;
@@ -131,11 +134,22 @@ body::before {
 }
 .lnk:hover, .lnk:focus-visible { color: var(--paper); }
 .lnk:hover::after, .lnk:focus-visible::after { width: 100%; }
+/* .lnk on a <button> (the copy-email control) needs the UA button chrome
+   stripped — anchors don't carry any of this, so it's scoped to .lnk-btn.
+   .lnk already sets font-family/size/letter-spacing/transform as longhands,
+   so those survive untouched; this just clears button-only defaults. */
+.lnk-btn { appearance: none; background: none; border: 0; padding: 0 0 2px; margin: 0; line-height: inherit; }
 
 /* ─── HEADER ──────────────────────────────────────────────────────────── */
+/* Three-column grid, columns pinned by explicit grid-column rather than DOM
+   order — that way toggling .burger's display doesn't reshuffle who lands
+   in the center track. Above 880px there's room for the real link list, so
+   it sits centered in that middle column; below it the links would start
+   crowding the mark/toggle, so the burger takes the center slot instead and
+   the same <nav> becomes the full-screen menu it opens. */
 header.bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
   padding: 14px var(--gutter);
   border-bottom: 1px solid transparent;
   transition: background 0.3s ease, border-color 0.3s ease;
@@ -146,13 +160,13 @@ header.bar.solid {
   border-bottom-color: var(--line-2);
 }
 .mark {
+  grid-column: 1; grid-row: 1; justify-self: start;
   font-family: var(--mono); font-weight: 700; letter-spacing: 0.14em; font-size: 14px;
   color: var(--paper); text-decoration: none;
 }
-.bar-right { display: flex; align-items: center; gap: 26px; }
-nav.top { display: flex; align-items: center; gap: 26px; }
 
 .tgl {
+  grid-column: 3; grid-row: 1; justify-self: end;
   background: none; border: 0; padding: 6px; width: 32px; height: 32px;
   display: grid; place-items: center; color: var(--dim);
   position: relative; z-index: 110;
@@ -161,7 +175,8 @@ nav.top { display: flex; align-items: center; gap: 26px; }
 .tgl:hover { color: var(--paper); }
 
 .burger {
-  display: none; background: none; border: 0; padding: 8px; margin: -8px -8px -8px 0;
+  grid-column: 2; grid-row: 1; justify-self: center; display: none;
+  background: none; border: 0; padding: 8px;
   width: 40px; height: 40px; position: relative; z-index: 110;
 }
 .burger i {
@@ -173,14 +188,28 @@ nav.top { display: flex; align-items: center; gap: 26px; }
 .burger[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
 .burger[aria-expanded="true"] i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 760px) {
-  .burger { display: block; }
-  .bar-right { gap: 4px; }
+/* Desktop: a plain centered link row in the header's middle column. */
+nav.top {
+  grid-column: 2; grid-row: 1; justify-self: center;
+  display: flex; align-items: center; gap: 26px;
+}
+
+@media (max-width: 880px) {
+  /* At this width the center grid column no longer holds the desktop link
+     row, so a lone centered burger reads as misplaced. Give the header a
+     third explicit column instead and pull both the burger and the theme
+     toggle to the right edge, next to each other. */
+  header.bar { grid-template-columns: 1fr auto auto; }
+  .burger { display: block; grid-column: 2; justify-self: end; }
+  .tgl { grid-column: 3; }
+  /* Below the breakpoint the same <nav> stops being a header row and
+     becomes the full-screen menu the burger opens. */
   nav.top {
+    grid-column: auto; justify-self: auto;
     position: fixed; inset: 0; z-index: 90;
     background: rgba(var(--void-rgb), 0.97);
-    flex-direction: column; align-items: flex-start; justify-content: center;
-    gap: 28px; padding: 0 var(--gutter);
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px;
     opacity: 0; visibility: hidden; transform: translateY(-12px);
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
   }
@@ -206,21 +235,27 @@ nav.top { display: flex; align-items: center; gap: 26px; }
       rgba(var(--void-rgb), 0.92) 100%);
   }
 }
-.hero .wrap { position: relative; z-index: 2; padding-top: 100px; padding-bottom: 60px; }
+/* Extra top padding now that .name is the first element in the block —
+   with .kicker gone there's no small line above it to ease into the giant
+   display type, so the block needs a bit more headroom of its own. */
+.hero .wrap { position: relative; z-index: 2; padding-top: 132px; padding-bottom: 60px; }
 
-.kicker {
-  font-family: var(--mono); font-size: clamp(10.5px, 2.6vw, 12px); letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--dim); margin: 0 0 22px; max-width: 42ch; line-height: 1.8;
-}
-.kicker b { color: var(--paper); font-weight: 400; }
 h1.name {
   font-family: var(--display); font-weight: 800; color: var(--bright);
-  font-size: clamp(2.9rem, 13vw, 8rem); line-height: 0.92; letter-spacing: -0.035em;
-  margin: 0 0 0.32em; max-width: 12ch;
+  font-size: clamp(2.6rem, 11.5vw, 7rem); line-height: 0.92; letter-spacing: -0.035em;
+  margin: 0 0 0.4em; max-width: 12ch;
 }
 .lede {
   font-weight: 400; color: var(--paper);
-  font-size: clamp(1.05rem, 4vw, 1.42rem); line-height: 1.45; max-width: 32ch; margin: 0 0 2.2em;
+  /* One line under the name rather than stacked — no ch cap, and a size
+     that scales down with viewport width so the sentence still fits on
+     one row instead of wrapping on narrower desktop/tablet widths. */
+  font-size: clamp(0.95rem, 2.6vw, 1.42rem); line-height: 1.45; white-space: nowrap; margin: 0 0 2.4em;
+}
+@media (max-width: 560px) {
+  /* True single-line nowrap can't survive a phone-width viewport at
+     readable text size — let it wrap there instead of overflowing. */
+  .lede { white-space: normal; max-width: 32ch; }
 }
 .lede em { font-style: normal; color: var(--bright); border-bottom: 1px solid var(--line); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 14px 26px; }
@@ -253,10 +288,6 @@ h2.title {
 /* ─── WORK ────────────────────────────────────────────────────────────── */
 .projects { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(34px, 5vw, 58px) clamp(34px, 6vw, 80px); }
 .card { display: flex; flex-direction: column; }
-.card .val {
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim);
-  margin: 0 0 12px;
-}
 .card h3 {
   font-family: var(--display); font-weight: 700; color: var(--bright);
   font-size: clamp(1.15rem, 3.6vw, 1.55rem); line-height: 1.14; letter-spacing: -0.02em; margin: 0 0 10px;
@@ -274,37 +305,77 @@ h2.title {
 .card:hover .card-shot img { filter: var(--img-filter-hover); transform: scale(1.02); }
 /* margin-top:auto pins the CTA to the bottom of the grid row so cards with
    descriptions of different lengths still line up along one edge. */
-.card-go { margin-top: auto; padding-top: 18px; }
+.card-go { margin-top: auto; padding-top: 20px; }
 @media (max-width: 720px) { .projects { grid-template-columns: 1fr; } }
 
-/* Tag lists from the CMS run long (a dozen entries is normal), so they get
-   their own quiet mono line rather than being crammed into a label slot.
-   A <div> keeps them clear of the `.card p` / `.row p` body styles. */
-.tag-row {
-  margin-top: 16px;
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--dim); line-height: 2; max-width: 52ch;
+/* An icon-only button in place of a "View project ↗" text link — the mark
+   (GitHub vs. a plain external-link glyph) already says where it goes, and
+   it inverts to a solid fill on hover/focus like the site's other bordered
+   controls rather than a gradient pill. 44px keeps it a real touch target. */
+.cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px;
+  color: var(--paper); background: transparent; border: 1px solid var(--line);
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+.cta svg { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.cta:hover, .cta:focus-visible {
+  background: var(--paper); color: var(--void); border-color: var(--paper);
+}
+.cta:hover svg, .cta:focus-visible svg { transform: translate(2px, -2px); }
+
+/* Tag lists from the CMS run long (a dozen entries is normal). Discrete
+   bordered chips read faster than one run-on dotted line and give the CMS
+   content real whitespace instead of a wall of caps text. */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; max-width: 52ch; }
+.tag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--dim); border: 1px solid var(--line-2); padding: 4px 9px; line-height: 1.5;
 }
 
 /* ─── EXPERIENCE ──────────────────────────────────────────────────────── */
 .timeline { position: relative; }
 .timeline::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 1px; background: var(--line-2); }
-.row { position: relative; padding: 0 0 clamp(26px, 4vw, 38px) clamp(32px, 5vw, 44px); }
+/* Two columns on anything wider than a tablet: role/company/date live in a
+   fixed-width left rail, the description gets its own column instead of
+   competing under them — stacked-in-one-narrow-column was leaving most of
+   the section width empty and reading as visually thin for how much copy
+   it actually holds. */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) 1fr;
+  column-gap: clamp(28px, 5vw, 64px);
+  padding: 0 0 clamp(34px, 5vw, 52px) clamp(32px, 5vw, 44px);
+}
 .row:last-child { padding-bottom: 0; }
 .row .node { position: absolute; left: 4px; top: 5px; width: 11px; height: 11px; border: 1px solid var(--line); background: var(--void); border-radius: 50%; }
-.row.now .node { background: var(--paper); border-color: var(--paper); box-shadow: 0 0 0 4px color-mix(in srgb, var(--paper) 8%, transparent); }
-.row .when { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--dim); text-transform: uppercase; margin: 0; }
-.row h3 { font-family: var(--display); font-weight: 700; color: var(--bright); font-size: clamp(1.08rem, 3.4vw, 1.38rem); letter-spacing: -0.015em; line-height: 1.2; margin: 8px 0 3px; }
-.row .org { font-weight: 500; color: var(--paper); font-size: 0.95rem; margin: 0 0 9px; }
+/* A solid fill (vs. the hollow dot for past roles) is signal enough for
+   "current" — paired with the "Present" text from formatPeriod(), a pulsing
+   glow ring on top would be decoration doing a job the copy already does. */
+.row.now .node { background: var(--paper); border-color: var(--paper); }
+.row .when { grid-column: 1; grid-row: 1; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--dim); text-transform: uppercase; margin: 0 0 8px; }
+.row h3 { font-family: var(--display); font-weight: 700; color: var(--bright); font-size: clamp(1.08rem, 2.4vw, 1.3rem); letter-spacing: -0.015em; line-height: 1.2; margin: 0 0 3px; }
+.row .org { font-weight: 500; color: var(--paper); font-size: 0.95rem; margin: 0; }
 .row .org span { color: var(--dim); font-weight: 300; }
-.row p.desc { color: var(--mute); font-size: clamp(0.94rem, 2.6vw, 0.96rem); line-height: 1.64; margin: 0; max-width: 60ch; }
-.row-head { display: flex; align-items: flex-start; gap: 14px; }
+.row p.desc {
+  grid-column: 2; grid-row: 1 / span 2; align-self: start;
+  color: var(--mute); font-size: clamp(0.95rem, 2vw, 1rem); line-height: 1.72; margin: 0; max-width: 62ch;
+}
+.row-head { grid-column: 1; grid-row: 2; align-self: start; display: flex; align-items: flex-start; gap: 14px; }
 .row-head > div { min-width: 0; }
 .row-logo {
-  width: 38px; height: 38px; object-fit: cover; flex-shrink: 0; margin-top: 10px;
+  width: 38px; height: 38px; object-fit: cover; flex-shrink: 0;
   border: 1px solid var(--line-2); filter: var(--img-filter); transition: filter 0.35s ease;
 }
 .row:hover .row-logo { filter: var(--img-filter-hover); }
+
+@media (max-width: 860px) {
+  .row { grid-template-columns: 1fr; row-gap: 0; }
+  .row .when, .row-head, .row p.desc { grid-column: 1; grid-row: auto; }
+  .row-head { margin-top: 2px; }
+  .row p.desc { margin-top: 12px; max-width: 60ch; }
+}
 
 /* ─── WRITING ─────────────────────────────────────────────────────────── */
 .post {
@@ -314,7 +385,7 @@ h2.title {
 }
 .post:hover { padding-left: 10px; }
 .post .meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--dim); text-transform: uppercase; line-height: 1.7; }
-.post .tag-row { margin-top: 12px; }
+.post .tags { margin-top: 12px; }
 .post .headline { font-family: var(--display); font-weight: 700; color: var(--bright); font-size: clamp(1.05rem, 3.4vw, 1.42rem); letter-spacing: -0.015em; line-height: 1.2; margin: 0 0 7px; }
 .post .dek { color: var(--mute); font-size: clamp(0.93rem, 2.6vw, 0.96rem); line-height: 1.6; margin: 0; max-width: 58ch; }
 .post .go { font-family: var(--mono); font-size: 11.5px; color: var(--dim); white-space: nowrap; transition: color 0.2s ease; }

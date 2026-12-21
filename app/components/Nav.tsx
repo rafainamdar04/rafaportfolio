@@ -25,8 +25,7 @@ const LINKS: [string, string][] = [
   ['#work',       'Work'],
   ['#experience', 'Experience'],
   ['#writing',    'Writing'],
-  ['/resume.pdf', 'Résumé'],
-  ['mailto:rafainamdar2@gmail.com', 'Contact'],
+  ['#contact',    'Contact'],
 ];
 
 export default function Nav() {
@@ -58,7 +57,10 @@ export default function Nav() {
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    const onResize = () => { if (window.innerWidth > 760) setOpen(false); };
+    // Must match the header's 880px breakpoint — above it .top stops being
+    // the overlay this state controls, so a stale "open" would otherwise
+    // freeze the (now hidden) fixed-position menu in the DOM.
+    const onResize = () => { if (window.innerWidth > 880) setOpen(false); };
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     return () => {
@@ -95,45 +97,47 @@ export default function Nav() {
     <header className={`bar${solid ? ' solid' : ''}`}>
       <a href="#top" className="mark">RI</a>
 
-      <div className="bar-right">
-        <nav
-          ref={navRef}
-          id="nav"
-          className={`top${open ? ' open' : ''}`}
-          aria-label="Primary"
-        >
-          {LINKS.map(([href, label]) => (
-            <a
-              key={href}
-              className="lnk"
-              href={href}
-              onClick={() => setOpen(false)}
-              {...(href.startsWith('/resume') ? { target: '_blank', rel: 'noreferrer' } : {})}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
+      {/* The header is just mark / menu / theme, with the full link list
+          living behind the burger instead of a desktop text row that then
+          has to collapse into a burger below a breakpoint — one nav
+          pattern, not two. Below 880px the burger sits to the right, next
+          to the theme toggle, rather than centered (see globals.css). */}
+      <button
+        ref={burgerRef}
+        className="burger"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="nav"
+        aria-label={open ? 'Close menu' : 'Open menu'}
+      >
+        <i /><i /><i />
+      </button>
 
-        <button
-          className="tgl"
-          onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        >
-          {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-        </button>
+      <button
+        className="tgl"
+        onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      >
+        {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+      </button>
 
-        <button
-          ref={burgerRef}
-          className="burger"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-controls="nav"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-        >
-          <i /><i /><i />
-        </button>
-      </div>
+      <nav
+        ref={navRef}
+        id="nav"
+        className={`top${open ? ' open' : ''}`}
+        aria-label="Primary"
+      >
+        {LINKS.map(([href, label]) => (
+          <a
+            key={href}
+            className="lnk"
+            href={href}
+            onClick={() => setOpen(false)}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }

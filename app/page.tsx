@@ -1,11 +1,33 @@
 import Image from 'next/image';
 import RevealWrapper from '@/app/components/RevealWrapper';
 import StarField from '@/app/components/StarField';
+import CopyEmailLink from '@/app/components/CopyEmailLink';
 import { getProjects, getExperiences, getPosts, urlFor, type Project, type Experience, type Post } from '@/lib/sanity';
 import { formatPeriod } from '@/lib/format-period';
 
 function formatPostDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+}
+
+// Project cards used to spell out "View project" — an icon-only CTA reads
+// faster once you know the pattern, so long as the link target is still
+// obvious. GitHub gets its mark; anything else (a live demo, a write-up)
+// gets a generic "opens elsewhere" glyph.
+function GithubIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+}
+function ExternalIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+    </svg>
+  );
 }
 
 export default async function Home() {
@@ -27,16 +49,12 @@ export default async function Home() {
           <StarField />
           <div className="scrim" aria-hidden="true" />
           <div className="wrap">
-            <p className="kicker hero-anim hero-anim-d1">
-              Computer Engineer. <b>Data, machine learning, and intelligent systems.</b>
+            <h1 className="name hero-anim hero-anim-d1">Rafa&nbsp;Inamdar</h1>
+            <p className="lede hero-anim hero-anim-d2">
+              Building models and systems that support <em>decision-making</em> and <em>predictions</em>.
             </p>
-            <h1 className="name hero-anim hero-anim-d2">Rafa&nbsp;Inamdar</h1>
-            <p className="lede hero-anim hero-anim-d3">
-              I follow data wherever it lives, and look for the <em>pattern underneath</em>.
-            </p>
-            <div className="hero-links hero-anim hero-anim-d4">
-              <a className="lnk" href="mailto:rafainamdar2@gmail.com">Email</a>
-              <a className="lnk" href="/resume.pdf" target="_blank" rel="noreferrer">Résumé</a>
+            <div className="hero-links hero-anim hero-anim-d3" id="contact">
+              <CopyEmailLink email="rafainamdar2@gmail.com" />
               <a className="lnk" href="https://www.linkedin.com/in/rafa-inamdar-477162247/" target="_blank" rel="noreferrer">LinkedIn</a>
               <a className="lnk" href="https://github.com/rafainamdar04" target="_blank" rel="noreferrer">GitHub</a>
               <a className="lnk" href="#writing">Writing</a>
@@ -49,23 +67,25 @@ export default async function Home() {
           <div className="wrap">
             <div className="sec-head reveal">
               <p className="eyebrow">About</p>
-              <h2 className="title">Data doesn&apos;t care where it came from.</h2>
+              <h2 className="title">I like working through the full arc of a decision.</h2>
             </div>
             <div className="about-grid">
               <p className="about-lead reveal">
-                Scans, telemetry, support tickets, enterprise records. The source changes; the work
-                doesn&apos;t. <b>Find the structure, test it, see if it holds.</b>
+                Starting with a question, bringing the right data together, understanding the factors
+                that matter, and building something that can help make a prediction or recommendation.
               </p>
               <div className="about-body reveal reveal-d1">
                 <p>
-                  I build <strong>machine learning and intelligent systems</strong>: classification
-                  models, retrieval pipelines, and the tooling around them. The question is always the
-                  same one. Is this pattern real, or am I fooling myself?
+                  Working with <strong>enterprise systems</strong> has given me a practical sense of how
+                  data, systems, and technical decisions interact in the real world. I bring that
+                  perspective into the <strong>models and web apps</strong> I build.
                 </p>
                 <p>
-                  My day job puts me inside <strong>enterprise data at scale</strong>, where records are
-                  messy, incomplete, and consequential. It taught me that analysis is only as good as
-                  the data underneath it.
+                  I like keeping busy and trying new things. I paint, cook, bake, craft, and am still
+                  picking up more along the way. Good coffee and tea, preferably in generous quantities,
+                  keep me fueled. Lately I&apos;ve been learning a new language. I enjoy history,
+                  culture, fashion, and whatever else catches my interest. I write too, to give some
+                  shape to all the things I&apos;m thinking about.
                 </p>
               </div>
             </div>
@@ -76,8 +96,8 @@ export default async function Home() {
         <section className="block" id="work">
           <div className="wrap">
             <div className="sec-head reveal">
-              <p className="eyebrow">Selected work</p>
-              <h2 className="title">Same instinct, different data.</h2>
+              <p className="eyebrow">Work</p>
+              <h2 className="title">What I&apos;ve built.</h2>
             </div>
 
             {projects.length === 0 ? (
@@ -96,16 +116,18 @@ export default async function Home() {
                         />
                       </div>
                     )}
-                    <p className="val">{String(i + 1).padStart(2, '0')}</p>
                     <h3>{p.title}</h3>
                     <p>{p.description}</p>
-                    {p.tags && p.tags.length > 0 && (
-                      <div className="tag-row">{p.tags.join('  ·  ')}</div>
-                    )}
                     {p.link && (
                       <div className="card-go">
-                        <a className="lnk" href={p.link} target="_blank" rel="noreferrer">
-                          View project ↗
+                        <a
+                          className="cta"
+                          href={p.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={p.link.includes('github.com') ? `View ${p.title} source on GitHub` : `Visit ${p.title}`}
+                        >
+                          {p.link.includes('github.com') ? <GithubIcon /> : <ExternalIcon />}
                         </a>
                       </div>
                     )}
@@ -121,7 +143,7 @@ export default async function Home() {
           <div className="wrap">
             <div className="sec-head reveal">
               <p className="eyebrow">Experience</p>
-              <h2 className="title">The path, in order.</h2>
+              <h2 className="title">My work so far.</h2>
             </div>
 
             {experiences.length === 0 ? (
@@ -152,9 +174,6 @@ export default async function Home() {
                       </div>
                     </div>
                     {e.description && <p className="desc">{e.description}</p>}
-                    {e.tags && e.tags.length > 0 && (
-                      <div className="tag-row">{e.tags.join('  ·  ')}</div>
-                    )}
                   </div>
                 ))}
               </div>
@@ -167,7 +186,7 @@ export default async function Home() {
           <div className="wrap">
             <div className="sec-head reveal">
               <p className="eyebrow">Writing</p>
-              <h2 className="title">Thinking out loud, in public.</h2>
+              <h2 className="title">Thinking out loud.</h2>
             </div>
 
             {posts.length === 0 ? (
@@ -189,7 +208,11 @@ export default async function Home() {
                       <p className="headline">{post.title}</p>
                       <p className="dek">{post.excerpt}</p>
                       {post.tags && post.tags.length > 0 && (
-                        <div className="tag-row">{post.tags.join('  ·  ')}</div>
+                        <div className="tags">
+                          {post.tags.map((tag) => (
+                            <span key={tag} className="tag">{tag}</span>
+                          ))}
+                        </div>
                       )}
                     </div>
                     <span className="go">Read ↗</span>
