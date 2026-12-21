@@ -3,13 +3,32 @@
 import { useEffect, useRef } from 'react';
 import { STAR_CELLS, STAR_G } from '@/lib/pixel-star';
 
-// Tap (or click) anywhere: a small burst of coloured pixel stars pops out,
+// Tap (or click) on a blank area: a small burst of coloured pixel stars pops out,
 // falls and fades within 2 to 3 seconds. Off under prefers-reduced-motion.
 // The canvas ignores pointer events, so taps still reach links underneath.
 
 const COLORS = ['#ff7ac6', '#b48cff', '#6aa8ff']; // pink, purple, blue
 const MAX = 80;
 const GRAVITY = 130; // px/s², a gentle drop so the 2-3s fade is visible
+
+const INTERACTIVE = 'a, button, input, textarea, select, label, summary, img, video, [role="button"], [contenteditable]';
+
+// True when the point is on a link/control, or directly on a line of text.
+// Blank space inside a block (beside a short line, between paragraphs) still counts as blank.
+function onContent(x: number, y: number): boolean {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return false;
+  if (el.closest(INTERACTIVE)) return true;
+  const range = document.createRange();
+  for (const node of Array.from(el.childNodes)) {
+    if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+    range.selectNodeContents(node);
+    for (const r of Array.from(range.getClientRects())) {
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+    }
+  }
+  return false;
+}
 
 type P = { x: number; y: number; vx: number; vy: number; cell: number; color: string; born: number; life: number };
 
@@ -55,6 +74,7 @@ export default function TapStars() {
     };
 
     const onDown = (e: PointerEvent) => {
+      if (onContent(e.clientX, e.clientY)) return;
       const now = performance.now();
       const count = 5 + Math.floor(Math.random() * 4);
       for (let i = 0; i < count; i++) {
