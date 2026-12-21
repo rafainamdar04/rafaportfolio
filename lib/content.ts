@@ -10,9 +10,8 @@ const ROOT = path.join(process.cwd(), 'content');
 
 export type Home = {
   name: string;
-  does: string;
-  wants: string;
-  links: { email?: string; linkedin?: string; github?: string; resume?: string };
+  tagline: string;
+  links: { email?: string; linkedin?: string; github?: string };
 };
 
 export type Project = { title: string; blurb: string; href: string; result?: string; date?: string };
@@ -90,13 +89,11 @@ export function getHome(): Home {
   const links = (d.links ?? {}) as Data;
   return {
     name: required(d, file, 'name'),
-    does: required(d, file, 'does'),
-    wants: required(d, file, 'wants'),
+    tagline: required(d, file, 'tagline'),
     links: {
       email: asText(links.email),
       linkedin: asText(links.linkedin),
       github: asText(links.github),
-      resume: asText(links.resume),
     },
   };
 }
@@ -135,7 +132,8 @@ export function getExperience(): Experience[] {
         body: paragraphs(content),
       };
     })
-    .sort((a, b) => key(b.end).localeCompare(key(a.end)) || key(b.start).localeCompare(key(a.start)));
+    // Newest start first; entries without a start (e.g. education) go last.
+    .sort((a, b) => key(b.start).localeCompare(key(a.start)) || key(b.end).localeCompare(key(a.end)));
 }
 
 export function getWriting(): Writing[] {

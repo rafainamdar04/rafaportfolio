@@ -11,17 +11,13 @@ simply not shown. Dates are `YYYY-MM` (a bare `YYYY` also works).
 ```md
 ---
 name: Rafa Inamdar
-does: One line about what you do.
-wants: One line about what you want to do next.
+tagline: One line under your name.
 links:
   email: you@example.com
   linkedin: https://www.linkedin.com/in/...
   github: https://github.com/...
-  resume: /resume.pdf
 ---
 ```
-
-The résumé file goes in `public/resume.pdf`.
 
 ## Projects: `content/projects/<name>.md`
 
@@ -42,7 +38,8 @@ date: 2026-03
 
 Required: `title`, `org`. Optional: `start`, `end` (`YYYY-MM` or `present`), `photos`
 (up to 2), `alt` (required when there are photos). The body is the detail text; a
-blank line starts a new paragraph. Education goes here too. Newest shows first.
+blank line starts a new paragraph. Education goes here too. Sorted by `start`, newest
+first; entries without a `start` go last.
 
 ```md
 ---

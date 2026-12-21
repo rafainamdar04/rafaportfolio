@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import StarField from '@/app/StarField';
 import { getHome, getProjects, getExperience, getWriting, formatDate, formatRange } from '@/lib/content';
 
 export default function Page() {
@@ -6,25 +7,27 @@ export default function Page() {
   const projects = getProjects();
   const experience = getExperience();
   const writing = getWriting();
-  const { email, linkedin, github, resume } = home.links;
+  const { email, linkedin, github } = home.links;
 
   return (
-    <div className="page">
-      <div className="mark" aria-hidden="true">RI</div>
+    <>
+      <div className="hero-band">
+        <StarField />
+        <div className="col">
+          <div className="mark" aria-hidden="true">RI</div>
+          <header className="hero">
+            <h1>{home.name}</h1>
+            <p>{home.tagline}</p>
+            <ul className="links">
+              {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+              {linkedin && <li><a href={linkedin}>LinkedIn</a></li>}
+              {github && <li><a href={github}>GitHub</a></li>}
+            </ul>
+          </header>
+        </div>
+      </div>
 
-      <main>
-        <header className="hero">
-          <h1>{home.name}</h1>
-          <p>{home.does}</p>
-          <p className="wants">{home.wants}</p>
-          <ul className="links">
-            {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
-            {linkedin && <li><a href={linkedin}>LinkedIn</a></li>}
-            {github && <li><a href={github}>GitHub</a></li>}
-            {resume && <li><a href={resume}>Résumé</a></li>}
-          </ul>
-        </header>
-
+      <main className="col">
         {projects.length > 0 && (
           <section aria-labelledby="projects">
             <h2 id="projects">Projects</h2>
@@ -94,6 +97,6 @@ export default function Page() {
           </section>
         )}
       </main>
-    </div>
+    </>
   );
 }
