@@ -1,6 +1,6 @@
 // A 5-point hollow star rasterised onto a 21×21 grid. Both the loader and the
 // hero field draw from this single bitmap so the mark stays identical at every
-// scale — the cell size changes, the shape never does.
+// scale: the cell size changes, the shape never does.
 export const STAR_G = 21;
 
 export const STAR_CELLS: readonly (readonly [number, number])[] = [
