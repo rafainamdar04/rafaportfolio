@@ -46,7 +46,9 @@ export default function StarField() {
     // The canvas can't read CSS custom properties directly.
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--star-ink').trim() || '#ffffff';
 
-    function build() {
+    // Size the canvas to its box. Star positions are stored as fractions, so a
+    // resize never reshuffles them.
+    function size() {
       DPR = Math.min(window.devicePixelRatio || 1, 2);
       W = canvas!.clientWidth;
       H = canvas!.clientHeight;
@@ -55,14 +57,21 @@ export default function StarField() {
       ctx!.setTransform(DPR, 0, 0, DPR, 0, 0);
       ptr.x = ptr.tx = W * 0.72;
       ptr.y = ptr.ty = H * 0.45;
+      for (const s of stars) { s.x = s.hx * W; s.y = s.hy * H; }
+    }
 
-      const n = Math.max(9, Math.min(30, Math.floor((W * H) / 52000)));
+    // Place the stars once. Narrow screens get fewer, smaller stars so they
+    // don't crowd the hero text.
+    function seed() {
+      const narrow = W < 600;
+      const n = Math.max(narrow ? 6 : 9, Math.min(30, Math.floor((W * H) / 52000)));
+      const grow = narrow ? 1 : 3;
       stars = [];
       for (let i = 0; i < n; i++) {
         const z = Math.random();
         stars.push({
           hx: Math.random(), hy: Math.random(), x: 0, y: 0, vx: 0, vy: 0, z,
-          cell: 1 + Math.round(z * z * 3),
+          cell: 1 + Math.round(z * z * grow),
           base: 0.1 + z * 0.22,
           ph: Math.random() * Math.PI * 2,
         });
@@ -136,9 +145,15 @@ export default function StarField() {
       ptr.on = true;
     };
     const onLeave = () => { ptr.on = false; ptr.tx = W * 0.72; ptr.ty = H * 0.45; };
+    // Phones fire resize whenever the address bar shows or hides while
+    // scrolling. Only act when the canvas box itself changed size.
     const onResize = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { build(); if (still) frame(); }, 150);
+      resizeTimer = setTimeout(() => {
+        if (canvas.clientWidth === W && canvas.clientHeight === H) return;
+        size();
+        if (still) frame();
+      }, 150);
     };
 
     if (!still) {
@@ -147,7 +162,8 @@ export default function StarField() {
     }
     window.addEventListener('resize', onResize);
 
-    build();
+    size();
+    seed();
     frame();
 
     return () => {
