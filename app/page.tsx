@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import StarField from '@/app/StarField';
+import CopyEmail from '@/app/CopyEmail';
 import { getHome, getProjects, getExperience, getWriting, formatDate, formatRange } from '@/lib/content';
 
 export default function Page() {
@@ -19,7 +20,7 @@ export default function Page() {
             <h1>{home.name}</h1>
             <p>{home.tagline}</p>
             <ul className="links">
-              {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+              {email && <li><CopyEmail email={email} /></li>}
               {linkedin && <li><a href={linkedin}>LinkedIn</a></li>}
               {github && <li><a href={github}>GitHub</a></li>}
               {instagram && <li><a href={instagram}>Instagram</a></li>}

@@ -32,6 +32,6 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" s
 const png = await sharp(Buffer.from(svg)).png().toBuffer();
 fs.writeFileSync('app/opengraph-image.png', png);
 fs.writeFileSync('app/twitter-image.png', png);
-fs.writeFileSync('app/opengraph-image.alt.txt', 'Rafa Inamdar, computer engineer');
-fs.writeFileSync('app/twitter-image.alt.txt', 'Rafa Inamdar, computer engineer');
+fs.writeFileSync('app/opengraph-image.alt.txt', 'Rafa Inamdar');
+fs.writeFileSync('app/twitter-image.alt.txt', 'Rafa Inamdar');
 console.log(`wrote preview card, ${png.length} bytes`);

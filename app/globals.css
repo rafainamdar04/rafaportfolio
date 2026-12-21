@@ -98,12 +98,18 @@ main.col { padding-bottom: var(--section-gap); }
   font-family: var(--mono);
   font-size: 0.875rem;
 }
-.links a { color: var(--mute); overflow-wrap: anywhere; }
-.links a:hover { color: var(--paper); }
+.links a, .copy-email { color: var(--mute); overflow-wrap: anywhere; }
+.links a:hover, .copy-email:hover { color: var(--paper); }
+/* The email is a button that copies itself; styled like the other links. */
+.copy-email {
+  font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+}
+.copy-email:hover { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.copied { display: inline-block; margin-left: 0.75em; color: var(--dim); }
 /* Touch screens: give each link a ~44px tall tap area without moving the text. */
 @media (pointer: coarse) {
   .links { gap: 0 1.5rem; margin-top: calc(2rem - 12px); }
-  .links a { display: inline-block; padding-block: 12px; }
+  .links a, .copy-email { display: inline-block; padding-block: 12px; }
 }
 
 /* Sections */

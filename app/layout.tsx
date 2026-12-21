@@ -8,7 +8,7 @@ const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-disp
 const body = Space_Grotesk({ subsets: ['latin'], variable: '--font-body', display: 'swap', weight: ['400', '500'] });
 const mono = Space_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', weight: ['400', '700'] });
 
-const TITLE = 'Rafa Inamdar, computer engineer';
+const TITLE = 'Rafa Inamdar';
 const DESCRIPTION = 'Computer engineer and ERP consultant.';
 
 // Link previews (WhatsApp, LinkedIn, Slack, iMessage, X...) read these tags.
