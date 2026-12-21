@@ -1,6 +1,6 @@
 ---
 name: Rafa Inamdar
-tagline: Computer engineer and ERP consultant.
+tagline: Computer engineer. Analysing and building.
 links:
   email: rafainamdar2@gmail.com
   linkedin: https://www.linkedin.com/in/rafa-inamdar-477162247/
