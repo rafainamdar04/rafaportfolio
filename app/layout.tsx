@@ -1,75 +1,35 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Space_Grotesk, Space_Mono } from 'next/font/google';
-import SiteChrome from '@/app/components/SiteChrome';
+import PixelCursor from '@/app/PixelCursor';
 import './globals.css';
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
-  variable: '--font-display-next',
-  display: 'swap',
-  weight: ['600', '700', '800'],
-});
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-body-next',
-  display: 'swap',
-  weight: ['300', '400', '500', '600'],
-});
-const spaceMono = Space_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono-next',
-  display: 'swap',
-  weight: ['400', '700'],
-});
+const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', display: 'swap', weight: ['700', '800'] });
+const body = Space_Grotesk({ subsets: ['latin'], variable: '--font-body', display: 'swap', weight: ['400', '500'] });
+const mono = Space_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', weight: ['400', '700'] });
 
-const DESCRIPTION =
-  'Rafa Inamdar. Computer engineer working with data, machine learning, and intelligent systems.';
+const TITLE = 'Rafa Inamdar, computer engineer';
+const DESCRIPTION = 'Rafa Inamdar is a computer engineer who builds things that predict, and then tests how far to trust them.';
 
 export const metadata: Metadata = {
-  title: 'Rafa Inamdar',
+  title: TITLE,
   description: DESCRIPTION,
-  icons: { icon: '/favicon.svg', shortcut: '/favicon.svg' },
-  openGraph: {
-    title: 'Rafa Inamdar',
-    description: DESCRIPTION,
-    type: 'website',
-    siteName: 'Rafa Inamdar',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Rafa Inamdar',
-    description: DESCRIPTION,
-  },
+  icons: { icon: '/favicon.svg' },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website' },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)',  color: '#050507' },
+    { media: '(prefers-color-scheme: dark)', color: '#050507' },
     { media: '(prefers-color-scheme: light)', color: '#f2f0ea' },
   ],
-  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <head>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        {/* Prevent theme flash before React hydrates */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var t = localStorage.getItem('pf-theme-v2');
-                if (t) document.documentElement.setAttribute('data-theme', t);
-              } catch(e) {}
-            `,
-          }}
-        />
-      </head>
-      <body className={`${bricolage.variable} ${spaceGrotesk.variable} ${spaceMono.variable}`}>
-        <SiteChrome />
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <body>
         {children}
+        <PixelCursor />
       </body>
     </html>
   );
